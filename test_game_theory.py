@@ -3,31 +3,30 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from matplotlib.animation import FuncAnimation, PillowWriter
 
-# ==========================================
-# 1. MOCK GAME THEORY ENGINE
-# ==========================================
-class Director:
-    def get_optimal_configuration(self, state):
-        phase = state['phase']
-        # Game Theory Logic (Simplified)
-        if phase == "build_up":
-            return {'c1': 'ball_medium', 'c2': 'tactical_wide', 'welfare': 33.9}
-        elif phase == "attack_right":
-            return {'c1': 'ball_far', 'c2': 'tactical_wide', 'welfare': 35.0}
-        elif phase == "goal_scramble":
-            return {'c1': 'goal_mouth_close', 'c2': 'ball_close', 'welfare': 45.0}
-        else:
-            return {'c1': 'goal_wide', 'c2': 'player_focus', 'welfare': 32.5}
+import sys
+import os
 
-def get_camera_box(preset_name, ball_pos):
-    bx, by = ball_pos
-    if preset_name == 'tactical_wide': return (20, 5, 60, 50)
-    elif preset_name == 'ball_medium': return (bx - 15, by - 12, 30, 24)
-    elif preset_name == 'ball_close': return (bx - 8, by - 8, 16, 16)
-    elif preset_name == 'ball_far': return (bx - 20, by - 15, 40, 30)
-    elif preset_name == 'goal_mouth_close': return (88, 22, 12, 16)
-    elif preset_name == 'goal_wide': return (80, 10, 20, 40)
-    else: return (30, 15, 40, 30)
+# Add src to path to allow importing game_theory
+sys.path.append(os.path.join(os.getcwd(), 'src'))
+
+from game_theory.director import Director
+from game_theory.presets import create_all_presets
+
+# ==========================================
+# 1. CAMERA LOGIC
+# ==========================================
+PRESETS = create_all_presets(goal_side="right")
+
+def get_camera_box_real(preset_type, state):
+    """Bridge to the real coverage box logic"""
+    # Convert string back to Enum if necessary
+    from game_theory.presets import PresetType
+    if isinstance(preset_type, str):
+        preset_type = PresetType(preset_type)
+    
+    preset = PRESETS[preset_type]
+    x_min, y_min, x_max, y_max = preset.get_coverage_box(state)
+    return (x_min, y_min, x_max - x_min, y_max - y_min) # Return (x, y, w, h)
 
 # ==========================================
 # 2. ENTITY & LOGIC
@@ -176,12 +175,15 @@ def simulate_game_theory_visual():
         if frame_idx >= len(game_sequence): return
         state = game_sequence[frame_idx]
         
-        # 1. Strategy
+        # 1. Strategy from Real Engine
         config = director.get_optimal_configuration(state)
+        c1_preset = config['camera1_preset']
+        c2_preset = config['camera2_preset']
+        welfare = config['social_optimum'][2]
         
         # 2. Terminal Log
         print(f"Frame {state['frame']:02d} | Zone: {state['display_zone']:<13} | "
-              f"C1: {config['c1']:<15} | C2: {config['c2']:<15}")
+              f"C1: {c1_preset.value:<15} | C2: {c2_preset.value:<15}")
         
         # 3. Update Positions
         bx, by = state["ball_pos"]
@@ -192,17 +194,17 @@ def simulate_game_theory_visual():
         team_a_dots.set_data([p[0] for p in all_pos[:num_a]], [p[1] for p in all_pos[:num_a]])
         team_b_dots.set_data([p[0] for p in all_pos[num_a:]], [p[1] for p in all_pos[num_a:]])
         
-        # 4. Update Cameras
-        x1, y1, w1, h1 = get_camera_box(config['c1'], (bx, by))
+        # 4. Update Cameras using Real Coverage Logic
+        x1, y1, w1, h1 = get_camera_box_real(c1_preset, state)
         cam1_rect.set_bounds(x1, y1, w1, h1)
         
-        x2, y2, w2, h2 = get_camera_box(config['c2'], (bx, by))
+        x2, y2, w2, h2 = get_camera_box_real(c2_preset, state)
         cam2_rect.set_bounds(x2, y2, w2, h2)
         
         # 5. Update Text
-        hud_text.set_text(f"LIVE | {state['display_zone']} | WELFARE: {config['welfare']:.1f}")
-        t_c1.set_text(f"CAM 1: {config['c1'].upper()}")
-        t_c2.set_text(f"CAM 2: {config['c2'].upper()}")
+        hud_text.set_text(f"LIVE | {state['display_zone']} | WELFARE: {welfare:.1f}")
+        t_c1.set_text(f"CAM 1: {c1_preset.value.upper()}")
+        t_c2.set_text(f"CAM 2: {c2_preset.value.upper()}")
         
         return ball_dot, team_a_dots, team_b_dots, cam1_rect, cam2_rect, hud_text, t_c1, t_c2
 
