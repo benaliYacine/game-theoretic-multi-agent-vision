@@ -10,137 +10,194 @@ This project applies game theory concepts (normal-form games, best responses, Na
 
 **"Sports Analytics Director": Cameras Competing to Capture Key Actions**
 
-#### General Concept
+In modern sports broadcasting, multiple PTZ (pan-tilt-zoom) cameras are placed around a field. A key challenge is deciding where each camera should point and how to zoom in real time to capture the most informative and engaging views.
 
-In modern sports broadcasting, multiple PTZ (pan-tilt-zoom) cameras are placed around a field or court. A key challenge is to decide where each camera should point and how to zoom in real time to capture the most informative and engaging views: the ball, attacking actions, tactical formations, crowd reactions, etc.
-
-We propose to model the live directing problem as a game between cameras:
+We model the live directing problem as a **coordination game** between cameras:
 - They should collectively maximize viewer satisfaction and coverage of important actions
-- While avoiding wasting resources by all zooming on the same uninteresting region
-- This is a coordination game with diversity: cameras must coordinate to cover different aspects of the game
+- While avoiding wasting resources by all zooming on the same region
+- This is a coordination game with diversity: cameras must coordinate to cover different aspects
 
-#### Players, Environment, Strategies
+### Game-Theoretic Structure
 
-**Players:**
-- Several PTZ cameras positioned around a simplified sports field (e.g. a 2D rectangle)
+**Players:** PTZ cameras positioned around a 2D sports field
 
-**Environment:**
-- A 2D field with simulated players and a ball
-- At each time step, different regions of the field have different "interestingness" scores:
-  - High when the ball is close to the goal
-  - High around potential fouls or duels
-  - Moderate around formations
-  - Lower elsewhere, etc.
+**Strategies (6 View Presets):**
+- `BALL_CLOSE` - Tight zoom following the ball
+- `BALL_MEDIUM` - Medium zoom following the ball
+- `TACTICAL_WIDE` - Wide view of midfield
+- `GOAL_WIDE` - Wide view of goal area
+- `GOAL_MOUTH_CLOSE` - Close-up on goal mouth
+- `CROWD_REACTION` - View of crowd/bench area
 
-**Strategies:**
-- At each decision step, each camera chooses:
-  - A target region: Ball region, goal area, star player area, midfield, crowd, coach bench, etc.
-  - A zoom level: Close, medium, wide
-- In the normal-form game for analysis, we will define a finite set of view presets per camera (e.g. {ball close-up, goal wide, tactical overhead, crowd view})
+**Payoff Structure:**
+```
+Payoff = Base Interest - Redundancy Penalty + Coordination Bonus
+```
+- **Base Interest:** Value of content captured (depends on ball position, zone)
+- **Redundancy Penalty:** Heavy penalty for overlapping or identical views
+- **Coordination Bonus:** Reward for complementary camera setups
 
-#### Payoffs and Game-Theoretic Structure
+**Nash Equilibria:** Stable role assignments where no camera can unilaterally improve its payoff by changing strategy.
 
-**Payoff Design:**
-
-For each camera:
-- It receives a higher reward when:
-  - It captures a high-interest event (ball near goal, key action) within its field of view
-  - And its perspective is complementary to other cameras (e.g. one close-up of the ball, one medium tactical view, one wide overhead shot)
-- It receives penalties when:
-  - Several cameras choose almost the same view of a low-interest region (redundancy)
-  - It switches views too erratically (optional penalty to encourage smoother directing)
-
-We can define:
-- A local payoff for each camera based on the interestingness of its chosen view and the redundancy with others
-- Optionally, a global payoff representing overall viewer satisfaction, as a combination of:
-  - Coverage of key actions
-  - Diversity of perspectives
-  - Smoothness of transitions
-
-**Game-Theory Angle:**
-
-The interaction is a coordination game with an incentive to differentiate roles:
-- One camera naturally becomes a "ball follower"
-- Another keeps a "tactical view"
-- Another focuses more on crowd/bench reactions
-
-Nash equilibria correspond to stable role assignments: given what the other cameras are doing, no camera can unilaterally change its target/zoom and improve its payoff.
-
-When game context changes (attack vs defense, set pieces, free kicks), it may be optimal for cameras to change strategies or randomize among a few presets, which can be analyzed as mixed strategies.
-
-#### Proposed Simulation and Analysis
-
-**Simulation:**
-- Implement a simple 2D sports field in Python
-- Simulate:
-  - A moving ball
-  - A few players
-  - An "interestingness map" that is high near the ball and goals, and moderate in other action zones
-- Define for each camera:
-  - A small set of view presets (centered at the ball, focused on the goal, wide shot, etc.)
-  - A function that estimates the expected interestingness of each preset and the overlap with other cameras
-
-**Game-theoretic Analysis:**
-- For a small number of cameras and view presets, construct the payoff matrix
-- Identify:
-  - Dominated strategies (views that are never worth choosing)
-  - Best responses for each camera given the others' choices
-  - Pure and/or mixed Nash equilibria
-- Simulate best-response dynamics as the game evolves (ball moves, attacks build up):
-  - At each time step, cameras update their view to a best response
-  - Observe whether their behavior converges to stable roles or cycles
-  - Compare with intuitive "good directing" behavior
-
-## Project Goals
-
-This project is strongly linked to the material covered in the game theory course and clearly situated in AI/computer vision.
-
-It will allow us to:
-- Define concrete players, strategies, and payoff functions
-- Use the course concepts (dominant strategies, best responses, Nash equilibria, Pareto efficiency) on non-trivial but manageable games
-- Implement simple simulations that illustrate how game-theoretic reasoning shapes the behavior of multi-agent vision systems
+---
 
 ## Project Structure
 
 ```
-.
-├── README.md
-├── requirements.txt
-├── .gitignore
+game-theoretic-multi-agent-vision/
 ├── src/
-│   ├── __init__.py
-│   ├── simulation/
-│   │   ├── __init__.py
-│   │   ├── field.py          # 2D field simulation
-│   │   ├── ball.py           # Ball movement
-│   │   └── players.py        # Player simulation
-│   ├── camera/
-│   │   ├── __init__.py
-│   │   ├── camera.py         # Camera class
-│   │   └── view_presets.py   # View preset definitions
-│   ├── game_theory/
-│   │   ├── __init__.py
-│   │   ├── payoff.py         # Payoff calculations
-│   │   ├── nash.py           # Nash equilibrium finder
-│   │   └── best_response.py  # Best response dynamics
-│   └── analysis/
-│       ├── __init__.py
-│       └── visualizer.py    # Visualization tools
-└── notebooks/
-    └── analysis.ipynb        # Jupyter notebook for analysis
+│   ├── simulation/              # Environment simulation (Person A)
+│   │   ├── field.py             # 2D field with interest map
+│   │   ├── ball.py              # Ball movement with bouncing
+│   │   └── player.py            # Player movement
+│   ├── game_theory/             # Core game theory engine (Person B)
+│   │   ├── presets.py           # 6 view presets with FOV geometry
+│   │   ├── payoff_calculator.py # Payoff function implementation
+│   │   ├── game_matrix.py       # 6x6 payoff matrix computation
+│   │   ├── equilibrium.py       # Nash equilibria, dominated strategies, Pareto
+│   │   ├── camera_agent.py      # Intelligent camera agents (Person C)
+│   │   └── director.py          # Real-time coordination
+│   ├── analysis/                # Experiments and evaluation (Person C)
+│   │   └── run_experiments.py   # Full experiment suite
+│   └── camera/                  # Legacy camera code
+├── docs/                        # Documentation (Person B)
+│   ├── scenario_snapshots.md    # Payoff tables and NE for 3 scenarios
+│   └── payoff_formula.md        # Detailed payoff formula documentation
+├── context/                     # Project management
+│   ├── progress_tracker.md      # Progress tracking
+│   ├── team_roles.md            # Role assignments
+│   ├── project_proposal.md      # Original proposal
+│   └── project_feedback_summary.md  # Feedback from review
+├── test_simulation.py           # Simulation tests
+├── test_game_theory.py          # Game theory visualization
+├── stadium_viz.gif              # Demo animation
+├── experiment_comparison.png    # Comparison plot (generated)
+├── requirements.txt             # Dependencies
+└── README.md
 ```
+
+---
 
 ## Installation
 
 ```bash
+# Clone the repository
+git clone <repository-url>
+cd game-theoretic-multi-agent-vision
+
+# Install dependencies
 pip install -r requirements.txt
 ```
 
+**Requirements:**
+- Python 3.8+
+- NumPy
+- Matplotlib
+- SciPy
+
+---
+
 ## Usage
 
-(To be implemented)
+### Run Full Experiment Suite
+
+```bash
+python -m src.analysis.run_experiments
+```
+
+This runs:
+- **Game-theoretic methods:** Best Response, Best Response + Penalty, Nash Equilibrium, Fictitious Play
+- **Baselines:** All Follow Ball, Fixed Roles, Greedy Independent
+
+**Outputs:**
+- Summary metrics table (printed to console)
+- `experiment_comparison.png` - 4-panel comparison plot
+
+### Generate Visualization Demo
+
+```bash
+python test_game_theory.py
+```
+
+**Output:** `stadium_viz.gif` - Animation showing cameras coordinating in real-time
+
+### Run Equilibrium Analysis
+
+```python
+from src.game_theory.game_matrix import GameMatrix
+from src.game_theory.equilibrium import EquilibriumAnalyzer
+
+# Define game state
+state = {
+    "ball_pos": [85, 30],  # Attack scenario
+    "player_positions": [[80, 25], [82, 35], [88, 30]],
+    "field_dim": (100, 60)
+}
+
+# Compute game matrix
+game = GameMatrix()
+game.compute(state)
+
+# Run full analysis
+analyzer = EquilibriumAnalyzer(game.payoff_matrix_p1, game.payoff_matrix_p2)
+print(analyzer.format_analysis())
+```
+
+---
+
+## Key Results
+
+### Metrics Comparison
+
+| Method | Avg Coverage | Avg Redundancy | Diversity | Switch Rate |
+|--------|:------------:|:--------------:|:---------:|:-----------:|
+| Best Response | High | Low | High | Medium |
+| Nash Equilibrium | High | Low | High | Low |
+| Fictitious Play | High | Low | High | Medium |
+| All Follow Ball | Low | **Very High** | Low | Low |
+| Fixed Roles | Medium | Low | High | None |
+| Greedy | Medium | Medium | Medium | High |
+
+### Key Findings
+
+1. **Game-theoretic methods outperform baselines** in coverage while maintaining diversity
+2. **All Follow Ball is dominated** - heavy redundancy penalty makes it suboptimal
+3. **Nash equilibria provide stable, diverse coverage** with minimal switching
+4. **Switching penalty improves smoothness** without significantly reducing coverage
+
+---
+
+## Documentation
+
+- **[Payoff Formula](docs/payoff_formula.md)** - Detailed explanation of the payoff function with weights and rationale
+- **[Scenario Snapshots](docs/scenario_snapshots.md)** - Payoff tables and Nash equilibria for midfield, attack, and set piece scenarios
+- **[Progress Tracker](context/progress_tracker.md)** - Development progress and task tracking
+
+---
+
+## Team
+
+| Role | Responsibility |
+|------|----------------|
+| **Person A** | Simulation & Environment (field, ball, players, presets) |
+| **Person B** | Game Modeling & Equilibrium (payoff, Nash, Pareto, documentation) |
+| **Person C** | Dynamics & Experiments (agents, baselines, metrics, plots) |
+| **Person D** | Report & Slides (integration, writing) |
+
+---
+
+## Course Context
+
+This project is part of a Game Theory course, demonstrating:
+- Normal-form games with finite strategy sets
+- Best response dynamics and convergence
+- Pure and mixed Nash equilibria
+- Dominated strategy elimination
+- Pareto efficiency and social optimum
+- Coordination games with diversity incentives
+
+---
 
 ## License
 
-(To be determined)
-
+MIT License - See LICENSE file for details.

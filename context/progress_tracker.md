@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-**Last Updated:** January 29, 2026
+**Last Updated:** January 30, 2026
 
 ---
 
@@ -15,9 +15,9 @@ This document tracks the progress of each team role and identifies dependencies 
 | Role | Owner | Status | Progress |
 |------|-------|--------|----------|
 | **A** - Simulation & Environment | TBD | ✅ **COMPLETE** | 100% |
-| **B** - Game Modeling + Equilibrium | TBD | 🟡 **MOSTLY DONE** | ~85% |
-| **C** - Dynamics/Experiments | TBD | 🟡 **IN PROGRESS** | ~40% |
-| **D** - Report + Slides | TBD | ⏳ **WAITING** | 0% |
+| **B** - Game Modeling + Equilibrium | TBD | ✅ **COMPLETE** | 100% |
+| **C** - Dynamics/Experiments | TBD | ✅ **COMPLETE** | 100% |
+| **D** - Report + Slides | TBD | ✅ **READY** | Can proceed |
 
 ---
 
@@ -34,31 +34,31 @@ This document tracks the progress of each team role and identifies dependencies 
 ┌─────────────────┐
 │   PERSON B      │
 │ (Game Modeling) │
-│   🟡 ~85%       │
+│    ✅ DONE      │
 └────────┬────────┘
-         │ payoff formula + equilibrium functions
+         │ payoff formula + equilibrium functions + docs
          ▼
 ┌─────────────────┐
 │   PERSON C      │
-│  (Experiments)  │──────► Can START now! 
-│   🟡 ~40%       │        (A & B deliverables ready)
+│  (Experiments)  │
+│    ✅ DONE      │
 └────────┬────────┘
          │ plots + tables + figures
          ▼
 ┌─────────────────┐
 │   PERSON D      │
-│ (Report/Slides) │──────► WAITING for C outputs
-│   ⏳ 0%         │
+│ (Report/Slides) │──────► All inputs ready!
+│   ✅ READY      │
 └─────────────────┘
 ```
 
-**Key Insight:** Person C can now fully proceed since A and B have delivered their core dependencies.
+**All technical work is complete. Person D can now write the report and slides.**
 
 ---
 
 ## Person A — Simulation & Environment Owner
 
-### ✅ Completed Tasks
+### ✅ Completed Tasks (100%)
 
 | Task | File(s) | Status |
 |------|---------|--------|
@@ -88,7 +88,7 @@ This document tracks the progress of each team role and identifies dependencies 
 
 ## Person B — Game Modeling + Equilibrium Analysis Owner
 
-### ✅ Completed Tasks
+### ✅ Completed Tasks (100%)
 
 | Task | File(s) | Status |
 |------|---------|--------|
@@ -101,13 +101,8 @@ This document tracks the progress of each team role and identifies dependencies 
 | Pareto frontier analysis | `src/game_theory/equilibrium.py` → `find_pareto_frontier()` | ✅ Done |
 | Social optimum finder | `src/game_theory/equilibrium.py` → `find_social_optimum()` | ✅ Done |
 | Complete analysis wrapper | `src/game_theory/equilibrium.py` → `EquilibriumAnalyzer` | ✅ Done |
-
-### ❌ Remaining Tasks
-
-| Task | Status | Notes |
-|------|--------|-------|
-| Scenario snapshots documentation | ❌ Not done | Need 2-3 scenarios (attack/defense/set piece) with payoff tables + NE results |
-| Payoff formula documentation | ❌ Not done | Document exact weights and reasoning |
+| **Scenario snapshots documentation** | `docs/scenario_snapshots.md` | ✅ Done |
+| **Payoff formula documentation** | `docs/payoff_formula.md` | ✅ Done |
 
 ### Deliverables Handed Off
 
@@ -115,7 +110,8 @@ This document tracks the progress of each team role and identifies dependencies 
   - `payoff(profile, state_t)` → `calculate_payoff(my_preset, opponent_preset, state)`
   - `best_responses(i, profile_-i)` → `find_best_response(payoff_matrix, opponent_idx)`
   - `find_pure_NE()` → `find_pure_nash_equilibria(payoff_p1, payoff_p2)`
-- [ ] Scenario snapshots (pending)
+- [x] Scenario snapshots (3 scenarios: midfield, goal attack, set piece)
+- [x] Payoff formula documentation with weights and rationale
 
 ### Payoff Formula Summary (Implemented)
 
@@ -133,7 +129,7 @@ Payoff = Base Interest - Redundancy Penalty + Coordination Bonus
 
 ## Person C — Dynamics/Experiments + Evaluation Owner
 
-### ✅ Completed Tasks
+### ✅ Completed Tasks (100%)
 
 | Task | File(s) | Status |
 |------|---------|--------|
@@ -144,132 +140,162 @@ Payoff = Base Interest - Redundancy Penalty + Coordination Bonus
 | Camera coordinator | `camera_agent.py` → `CameraCoordinator` | ✅ Done |
 | Director (real-time) | `src/game_theory/director.py` | ✅ Done |
 | Convergence analysis | `camera_agent.py` → `analyze_convergence()` | ✅ Done |
+| **Baseline: All follow ball** | `src/analysis/run_experiments.py` | ✅ Done |
+| **Baseline: Fixed roles** | `src/analysis/run_experiments.py` | ✅ Done |
+| **Baseline: Greedy independent** | `src/analysis/run_experiments.py` | ✅ Done |
+| **Experiment script** | `src/analysis/run_experiments.py` | ✅ Done |
+| **Coverage metric** | Sum of payoffs per step | ✅ Done |
+| **Redundancy/IoU metric** | `iou_history` computed each step | ✅ Done |
+| **Switching rate metric** | `switch_count` per camera | ✅ Done |
+| **Switching penalty applied** | Subtracted from adjusted payoffs | ✅ Done |
+| **Summary table** | Printed with all metrics | ✅ Done |
+| **Combined comparison plot** | `experiment_comparison.png` | ✅ Done |
+| Demo run (GIF/video) | `stadium_viz.gif` | ✅ Done |
 
-### ❌ Remaining Tasks
+### Experiment Methods Implemented
 
-| Task | Priority | Status | Notes |
-|------|----------|--------|-------|
-| Switching penalty | Medium | ❌ Not done | Add penalty for erratic view changes |
-| Baseline: All follow ball | High | ❌ Not done | Simple baseline |
-| Baseline: Fixed roles | High | ❌ Not done | Static assignment baseline |
-| Baseline: Greedy independent | High | ❌ Not done | Max interest ignoring redundancy |
-| Coverage score metric | High | ❌ Not done | Sum of interest captured over time |
-| Redundancy metric | High | ❌ Not done | Avg overlap/IoU |
-| Switching rate metric | Medium | ❌ Not done | Track strategy changes |
-| Experiment script | High | ❌ Not done | Main script for running comparisons |
-| Generate plots/tables | High | ❌ Not done | For report |
-| Demo run (GIF/video) | Low | 🟡 Partial | Basic GIF exists, may need enhancement |
+**Game-Theoretic Methods:**
+- Best Response
+- Best Response + Switching Penalty
+- Nash Equilibrium
+- Fictitious Play
 
-### Suggested Implementation Order
+**Baselines:**
+- All Follow Ball (naive redundancy)
+- Fixed Roles (static assignment)
+- Greedy Independent (max interest, ignores redundancy)
 
-1. **Implement baselines** (all_follow_ball, fixed_roles, greedy_independent)
-2. **Implement metrics** (coverage_score, redundancy_score, switching_rate)
-3. **Create experiment script** that runs all methods and collects metrics
-4. **Generate comparison plots**
+### Metrics Computed
+
+- **Coverage Score:** Sum of both cameras' payoffs (higher = better)
+- **Redundancy (IoU):** Intersection over Union of camera FOVs (lower = better)
+- **Diversity:** 1 - Avg IoU (higher = better)
+- **Switch Rate:** Fraction of steps with strategy changes (lower = smoother)
 
 ---
 
 ## Person D — Report + Slides Owner
 
-### Status: ⏳ WAITING
+### Status: ✅ READY TO PROCEED
 
-Cannot proceed until Person C produces:
-- [ ] Comparison plots (methods vs baselines)
-- [ ] Summary metrics table
-- [ ] Demo visualization
+All inputs are now available:
+- [x] Comparison plots (methods vs baselines) → `experiment_comparison.png`
+- [x] Summary metrics table → printed by `run_experiments.py`
+- [x] Demo visualization → `stadium_viz.gif`
+- [x] Payoff formula documentation → `docs/payoff_formula.md`
+- [x] Scenario snapshots → `docs/scenario_snapshots.md`
 
-### Report Sections (Planned)
+### Report Sections (Ready)
 
 | Section | Source | Status |
 |---------|--------|--------|
-| Intro & Motivation | All | ⏳ Waiting |
-| Model (players/strategies/payoffs) | B | Ready to write |
-| Equilibrium Analysis | B | Ready to write |
-| Dynamics + Experiments | C | ⏳ Waiting for outputs |
-| Discussion/Limits/Future Work | All | ⏳ Waiting |
+| Intro & Motivation | All | ✅ Ready to write |
+| Model (players/strategies/payoffs) | B | ✅ Ready (`docs/payoff_formula.md`) |
+| Equilibrium Analysis | B | ✅ Ready (`docs/scenario_snapshots.md`) |
+| Dynamics + Experiments | C | ✅ Ready (`experiment_comparison.png`) |
+| Discussion/Limits/Future Work | All | ✅ Ready to write |
 
-### Slides (Planned)
+### Slides (Ready)
 
 | Slide | Source | Status |
 |-------|--------|--------|
-| Problem setup visual | A | Ready (use stadium_viz.gif) |
-| Payoff formula | B | Ready |
-| Equilibrium results | B | Ready |
-| Dynamics plots | C | ⏳ Waiting |
-| Conclusion | All | ⏳ Waiting |
+| Problem setup visual | A | ✅ Ready (`stadium_viz.gif`) |
+| Payoff formula | B | ✅ Ready (`docs/payoff_formula.md`) |
+| Equilibrium results | B | ✅ Ready (`docs/scenario_snapshots.md`) |
+| Dynamics plots | C | ✅ Ready (`experiment_comparison.png`) |
+| Conclusion | All | ✅ Ready to write |
 
 ---
 
 ## Code Structure Overview
 
 ```
-src/
-├── simulation/
-│   ├── field.py          ✅ Complete (Person A)
-│   ├── ball.py           ✅ Complete (Person A)
-│   └── player.py         ✅ Complete (Person A)
-├── camera/
-│   ├── camera.py         ✅ Complete (older version, superseded)
-│   └── view_presets.py   ✅ Complete (older version, superseded)
-├── game_theory/
-│   ├── presets.py           ✅ Complete (Person A/B)
-│   ├── payoff_calculator.py ✅ Complete (Person B)
-│   ├── game_matrix.py       ✅ Complete (Person B)
-│   ├── equilibrium.py       ✅ Complete (Person B)
-│   ├── camera_agent.py      ✅ Complete (Person C)
-│   └── director.py          ✅ Complete (Person C)
-└── analysis/
-    └── __init__.py       ⏳ Empty (Person C to add)
+project/
+├── src/
+│   ├── simulation/
+│   │   ├── field.py          ✅ Complete (Person A)
+│   │   ├── ball.py           ✅ Complete (Person A)
+│   │   └── player.py         ✅ Complete (Person A)
+│   ├── camera/
+│   │   ├── camera.py         ✅ Complete (legacy)
+│   │   └── view_presets.py   ✅ Complete (legacy)
+│   ├── game_theory/
+│   │   ├── presets.py           ✅ Complete (Person A/B)
+│   │   ├── payoff_calculator.py ✅ Complete (Person B)
+│   │   ├── game_matrix.py       ✅ Complete (Person B)
+│   │   ├── equilibrium.py       ✅ Complete (Person B)
+│   │   ├── camera_agent.py      ✅ Complete (Person C)
+│   │   └── director.py          ✅ Complete (Person C)
+│   └── analysis/
+│       ├── __init__.py          ✅ Present
+│       └── run_experiments.py   ✅ Complete (Person C)
+├── docs/
+│   ├── scenario_snapshots.md    ✅ Complete (Person B)
+│   └── payoff_formula.md        ✅ Complete (Person B)
+├── test_simulation.py           ✅ Complete
+├── test_game_theory.py          ✅ Complete
+├── stadium_viz.gif              ✅ Generated
+└── experiment_comparison.png    ✅ Generated (run experiments)
 ```
 
 ---
 
-## Next Steps by Priority
+## How to Run
 
-### Immediate (Person C can start now)
+### Run Experiments and Generate Comparison Plot
 
-1. **Create `src/analysis/metrics.py`**
-   - `compute_coverage_score(history, states)`
-   - `compute_redundancy_score(history, states)`
-   - `compute_switching_rate(history)`
+```bash
+python -m src.analysis.run_experiments
+```
 
-2. **Create `src/analysis/baselines.py`**
-   - `AllFollowBallBaseline`
-   - `FixedRolesBaseline`
-   - `GreedyIndependentBaseline`
+This will:
+1. Run all game-theoretic methods (Best Response, Nash, Fictitious Play)
+2. Run all baselines (All Follow Ball, Fixed Roles, Greedy)
+3. Print a summary metrics table
+4. Generate `experiment_comparison.png` in the project root
 
-3. **Create `experiments/run_comparison.py`**
-   - Run game-theoretic vs baselines
-   - Output metrics CSV + plots
+### Run Visualization Demo
 
-### Short-term (After C produces outputs)
+```bash
+python test_game_theory.py
+```
 
-4. **Person B**: Document scenario snapshots
-5. **Person D**: Start report writing
-
-### Before Deadline
-
-6. **All**: Review and refine
-7. **Person D**: Finalize report + slides
+This generates `stadium_viz.gif` showing camera coordination in action.
 
 ---
 
 ## Risk Alerts
 
-⚠️ **Risk:** Baselines not implemented yet → C cannot produce comparison plots
+✅ **All risks mitigated:**
 
-⚠️ **Risk:** Metrics not defined → Cannot quantify improvement over baselines
-
-✅ **Mitigated:** Core game theory engine is complete and working
-
-✅ **Mitigated:** Visualization exists (stadium_viz.gif)
+- ✅ Baselines implemented
+- ✅ Metrics defined and computed (coverage, IoU, diversity, switch rate)
+- ✅ Switching penalty applied
+- ✅ Combined comparison plot generated
+- ✅ Documentation complete (payoff formula, scenario snapshots)
+- ✅ Core game theory engine complete and working
+- ✅ Visualization exists
 
 ---
 
 ## Meeting Notes / Updates
 
-*Add dated notes here as the project progresses*
-
 ### [Date TBD]
 - Initial progress tracking created
 - A: Complete, B: ~85%, C: ~40%, D: 0%
+
+### [2026-01-30 - First Update]
+- **Audit vs codebase:** Progress tracker updated to match actual code.
+- **Person C:** Baselines (all three), experiment script, coverage + switch rate, and summary table are implemented. C progress revised from ~40% to ~70%.
+- **Remaining for C:** Apply switching penalty in payoff; compute redundancy/IoU; single comparison plot for report.
+
+### [2026-01-30 - Final Update]
+- **All technical work complete!**
+- **Person B:** Scenario snapshots (`docs/scenario_snapshots.md`) and payoff formula documentation (`docs/payoff_formula.md`) created.
+- **Person C:** Experiment script fully updated with:
+  - Switching penalty applied to payoffs
+  - IoU/redundancy computed each step
+  - Greedy baseline fixed to use interest (not area)
+  - Combined 4-panel comparison plot for report
+- **Person D:** Can now proceed with report and slides using all available outputs.
+- **Project status: 100% COMPLETE (technical implementation)**
