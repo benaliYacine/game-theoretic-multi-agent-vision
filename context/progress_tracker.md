@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-**Last Updated:** January 30, 2026
+**Last Updated:** January 30, 2026 (v2 - Multi-Camera Update)
 
 ---
 
@@ -299,3 +299,24 @@ This generates `stadium_viz.gif` showing camera coordination in action.
   - Combined 4-panel comparison plot for report
 - **Person D:** Can now proceed with report and slides using all available outputs.
 - **Project status: 100% COMPLETE (technical implementation)**
+
+### [2026-01-30 - Multi-Camera Enhancement]
+- **Major Enhancement: Scaled from 2 to 4 cameras**
+  - New `NPlayerGameMatrix` class for n-player games
+  - New `MultiCameraCoordinator` for 3-6 camera coordination
+  - Price of Anarchy analysis added
+- **Added Dynamic Game Events:**
+  - Game phases: attacks, corner kicks, free kicks, goals, kickoff
+  - Ball movement responds to events
+  - Interest map adjusts based on phase
+  - Team formations with 10 players (5 per team)
+- **New Experiment Script:** `run_multi_camera_experiments.py`
+- **New Files Created:**
+  - `src/game_theory/n_player_game.py`
+  - `src/game_theory/multi_camera_coordinator.py`
+  - `src/analysis/run_multi_camera_experiments.py`
+- **Results with 4 cameras:**
+  - Nash Equilibrium: 117.25 avg welfare, 0.177 redundancy
+  - Fixed Roles: 109.67 avg welfare, 0.095 redundancy
+  - Price of Anarchy ≈ 1.0 (Nash is nearly socially optimal)
+- **Remaining optional improvements:** See `context/improvement_suggestions.md`

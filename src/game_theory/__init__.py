@@ -60,6 +60,18 @@ from .camera_agent import (
 
 from .director import Director
 
+from .n_player_game import (
+    NPlayerGameMatrix,
+    calculate_n_player_payoff,
+    calculate_n_player_coordination
+)
+
+from .multi_camera_coordinator import (
+    MultiCameraAgent,
+    MultiCameraCoordinator,
+    CameraConfig
+)
+
 __all__ = [
     # Presets
     "ViewPreset",
@@ -102,5 +114,13 @@ __all__ = [
     "CameraCoordinator",
     
     # Real-time Director
-    "Director"
+    "Director",
+    
+    # N-Player Game (Multi-Camera)
+    "NPlayerGameMatrix",
+    "calculate_n_player_payoff",
+    "calculate_n_player_coordination",
+    "MultiCameraAgent",
+    "MultiCameraCoordinator",
+    "CameraConfig"
 ]

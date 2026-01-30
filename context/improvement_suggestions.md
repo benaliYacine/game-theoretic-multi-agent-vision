@@ -1,216 +1,228 @@
 # Project Improvement Suggestions
 
-**Created:** January 30, 2026  
-**Status:** Optional enhancements for making the project more impressive
+**Last Updated:** January 30, 2026  
+**Status:** Tracking completed and remaining improvements
 
 ---
 
-## Context
+## ✅ IMPLEMENTED IMPROVEMENTS
 
-The core game theory implementation is **complete and solid**. These suggestions are for making the project more impressive for presentation, especially given it's a 4-person team.
+### 1. Multi-Camera System (3-4+ Cameras)
+**Status:** ✅ DONE
+
+- Extended from 2-player to n-player game
+- Created `NPlayerGameMatrix` for arbitrary camera counts
+- Created `MultiCameraCoordinator` for n-camera coordination
+- Default: 4 cameras positioned around the field
+- Supports 3-6 cameras
+
+**Files:**
+- `src/game_theory/n_player_game.py` — N-player payoff and equilibrium
+- `src/game_theory/multi_camera_coordinator.py` — Multi-camera agents
 
 ---
 
-## 1. Visualization Improvements
+### 2. Game Events/Scenarios
+**Status:** ✅ DONE
 
-### Option A: Interactive Web Dashboard (Streamlit/Gradio) — **RECOMMENDED**
+- Added dynamic game phases (attack, defense, set pieces)
+- Events trigger automatically with configurable probabilities
+- Ball movement responds to current event
+- Interest map adjusts based on game phase
 
-**Effort:** Medium (1-2 days)  
-**Impact:** High
+**Game Phases:**
+- `MIDFIELD_POSSESSION` — Normal play
+- `ATTACK_LEFT` / `ATTACK_RIGHT` — Attack toward goal
+- `CORNER_KICK_LEFT` / `CORNER_KICK_RIGHT` — Corner kicks
+- `FREE_KICK` — Free kick situations
+- `GOAL_SCORED` — Goal celebration
+- `KICKOFF` — Game restart
+
+**Files:**
+- `src/simulation/field.py` — Event system
+- `src/simulation/player.py` — Team formations
+
+---
+
+### 3. Price of Anarchy Analysis
+**Status:** ✅ DONE
+
+- Computes PoA = Social Optimum / Worst Nash Welfare
+- Included in multi-camera experiments
+- Shows efficiency loss from selfish behavior
+
+**Usage:**
+```python
+from src.game_theory.n_player_game import NPlayerGameMatrix
+
+game = NPlayerGameMatrix(num_cameras=4)
+poa = game.compute_price_of_anarchy(state)
+print(f"Price of Anarchy: {poa['price_of_anarchy']}")
+```
+
+---
+
+### 4. Multi-Camera Experiment Script
+**Status:** ✅ DONE
+
+- Runs 3-4 camera experiments
+- Compares all methods and baselines
+- Produces comparison plot with welfare, redundancy, etc.
+
+**Usage:**
+```bash
+python -m src.analysis.run_multi_camera_experiments
+```
+
+---
+
+## ⏳ REMAINING SUGGESTIONS (Not Yet Implemented)
+
+### 5. Interactive Web Dashboard (Streamlit)
+**Priority:** HIGH  
+**Effort:** 1-2 days  
+**Impact:** High for presentation
 
 **What it provides:**
-- Real-time field visualization with camera FOVs drawn as colored rectangles
-- Live payoff matrix (6×6) updating as ball moves, with Nash equilibria highlighted
-- Strategy selection displayed per camera
-- Metrics graphs (coverage, redundancy, switches) updating in real-time
-- Sliders to control parameters (switching penalty, simulation speed, method selection)
-- Play/Pause controls
+- Real-time field visualization with camera FOVs
+- Live payoff matrix (6×6) with Nash equilibria highlighted
+- Strategy selection per camera
+- Metrics graphs updating in real-time
+- Parameter controls (switching penalty, method, speed)
 
-**Why this is good:**
+**Why do it:**
 - Very impressive for demos/presentations
-- No heavy dependencies (just Python + Streamlit)
-- Professors love interactive demos they can play with
-- Can be shown live during presentation
-- Unique angle vs Unity projects (analytical dashboard showing game theory in action)
-
-**Example layout:**
-```
-┌─────────────────────────────────────────────────────────────┐
-│  GAME-THEORETIC CAMERA COORDINATION DASHBOARD               │
-├─────────────────────────────────────────────────────────────┤
-│  ┌─────────────────────┐  ┌─────────────────────────────┐   │
-│  │    FIELD VIEW       │  │    PAYOFF MATRIX (6x6)      │   │
-│  │  [Ball + Players]   │  │  [Colored cells, Nash       │   │
-│  │  [Camera 1 FOV]     │  │   equilibria highlighted]   │   │
-│  │  [Camera 2 FOV]     │  │                             │   │
-│  └─────────────────────┘  └─────────────────────────────┘   │
-│                                                              │
-│  Camera 1: BALL_MEDIUM (Payoff: 12.5)                       │
-│  Camera 2: TACTICAL_WIDE (Payoff: 14.2)                     │
-│                                                              │
-│  ┌─────────────────────────────────────────────────────┐    │
-│  │  METRICS OVER TIME                                   │    │
-│  │  [Coverage, Redundancy, Switches - live charts]     │    │
-│  └─────────────────────────────────────────────────────┘    │
-│                                                              │
-│  [Play/Pause] [Speed: ▼] [Method: Nash ▼] [Reset]          │
-└─────────────────────────────────────────────────────────────┘
-```
+- Professors love interactive demos
+- Shows the game theory in action visually
 
 ---
 
-### Option B: Pygame Real-Time Visualization
-
-**Effort:** Medium (1-2 days)  
-**Impact:** Medium-High
-
-**What it provides:**
-- Real-time 2D rendering (smoother than GIF)
-- Cameras tracking with FOVs as colored rectangles
-- More "game-like" feel than matplotlib
-- Can show transitions and animations
-
-**Downside:** Still looks 2D/basic compared to Unity
-
----
-
-## 2. Computer Vision (CV) Component
-
-### Option A: YOLO + Real Video
-
-**Effort:** High (3-5 days)  
-**Impact:** High (if done well)
+### 6. No-Regret Learning (Advanced Learning Method)
+**Priority:** MEDIUM  
+**Effort:** 0.5-1 day  
+**Impact:** Adds theoretical depth
 
 **What it involves:**
-- Find a football/soccer video clip (publicly available)
-- Use YOLO (YOLOv8) to detect players and ball
-- Map detections to 2D field coordinates
-- Build interest map from real detections
-- Run game theory on real data
+- Implement Multiplicative Weights Update (MWU)
+- Each camera maintains a weight vector over strategies
+- Weights updated based on regret from past decisions
+- Guarantees average play approaches coarse correlated equilibrium
 
-**Risks:**
-- YOLO setup, video processing, coordinate mapping takes significant time
-- Ball detection in soccer is notoriously difficult
-- Debugging CV pipelines is time-consuming
-- If it doesn't work well, it looks worse than not having it
-
-**Only recommended if:** You have extra time and someone comfortable with CV
+**Why do it:**
+- Shows advanced algorithmic game theory knowledge
+- Different convergence properties than best response
+- Good for comparison in report
 
 ---
 
-### Option B: Synthetic CV (Simpler Alternative) — **EASIER CV OPTION**
+### 7. Q-Learning Agents (RL Component)
+**Priority:** MEDIUM  
+**Effort:** 1-2 days  
+**Impact:** Adds ML/RL angle
 
-**Effort:** Low-Medium (1 day)  
+**What it involves:**
+- Each camera has a Q-table: Q[state][action]
+- State = discretized ball position + game phase
+- Learn from repeated play
+- Compare with game-theoretic methods
+
+**Why do it:**
+- Bridges game theory and reinforcement learning
+- Shows ML knowledge
+- Interesting comparison: GT vs RL approaches
+
+---
+
+### 8. Sensitivity Analysis on Payoff Weights
+**Priority:** LOW  
+**Effort:** 0.5 day  
+**Impact:** Shows rigor
+
+**What it involves:**
+- Vary payoff weights (interest, redundancy, coordination)
+- Show how equilibria and welfare change
+- Plot sensitivity curves
+
+**Why do it:**
+- Demonstrates the payoff is robust or sensitive
+- Shows you understand the design choices
+- Easy to do, adds polish
+
+---
+
+### 9. Convergence Rate Analysis
+**Priority:** LOW  
+**Effort:** 0.5 day  
+**Impact:** Theoretical depth
+
+**What it involves:**
+- Measure steps to convergence for each method
+- Compare best response, Nash, fictitious play
+- Analyze cycling patterns when they occur
+
+**Already partially done:** `analyze_convergence()` exists
+
+---
+
+### 10. Synthetic CV Component
+**Priority:** LOW (Optional)  
+**Effort:** 1 day  
 **Impact:** Medium
 
 **What it involves:**
-- Render the 2D field as actual images (screenshots of matplotlib frames)
-- Use OpenCV color detection to "detect" the ball (orange/red blob) and players (colored blobs)
-- Feed those detections back into the game theory system
-- Can claim "we have a CV pipeline" in the report
+- Render field as images
+- Use OpenCV color detection to "detect" ball/players
+- Feed detections into game theory system
 
-**Why this works:**
-- Adds a CV component without real video complexity
-- Demonstrates the concept of perception → decision pipeline
-- Controlled environment = no debugging nightmares
-- Still counts as CV for course credit
+**Why do it:**
+- Adds a CV pipeline without real video complexity
+- Can claim "CV component" in report
 
 ---
 
-## 3. Payoff Function Enhancement (From Feedback)
+### 11. YOLO + Real Video (Advanced CV)
+**Priority:** LOW (Risky)  
+**Effort:** 3-5 days  
+**Impact:** High if done well
 
-### Potential-Game Style Payoff
+**What it involves:**
+- Use real football video footage
+- YOLO to detect players
+- Map to 2D coordinates
+- Run game theory on real data
 
-**Effort:** Medium (0.5-1 day)  
-**Impact:** Medium (theoretical improvement)
+**Risks:**
+- Time-consuming to set up
+- Ball detection in soccer is hard
+- May not work well
 
-**Current approach:**
-```
-Payoff = Base Interest - Redundancy Penalty + Coordination Bonus
-```
-
-**Potential-game approach:**
-Define a global "viewer satisfaction" objective:
-```
-W(a) = Total Coverage + Diversity - Switching Costs
-```
-
-Then each camera's payoff is its **marginal contribution**:
-```
-u_i(a) = W(a) - W(a_{-i})
-```
-
-Where `W(a_{-i})` is the global welfare without camera i's contribution.
-
-**Benefits:**
-- Aligns individual incentives with collective outcome
-- Often improves stability (reduces cycling)
-- Makes best-response behavior more "director-like"
-- Theoretically elegant
-
-**When to consider:**
-- If you want to add theoretical depth to the report
-- If you have time after visualization improvements
-- If the professor values game theory elegance
-
-**Honest assessment:** Your current payoff already works well. This is more of a "polish" improvement than a necessity.
+**Only do if:** Lots of extra time and CV experience
 
 ---
 
-## 4. Recommendation Summary
+## Recommendation Priority
 
-| Priority | Improvement | Effort | Impact | Recommendation |
-|----------|-------------|--------|--------|----------------|
-| **1** | Streamlit Dashboard | Medium | High | **DO THIS** — Best ROI |
-| 2 | Synthetic CV | Low-Medium | Medium | Optional but adds CV angle |
-| 3 | Potential-game payoff | Medium | Medium | Optional theoretical depth |
-| 4 | Pygame visualization | Medium | Medium | Skip if doing Streamlit |
-| 5 | YOLO + Real Video | High | High | Only if you have lots of time |
-
----
-
-## 5. Quick Decision Guide
-
-**If you have 1-2 days:** Do the Streamlit Dashboard only
-
-**If you have 3-4 days:** Streamlit Dashboard + Synthetic CV
-
-**If you have 5+ days:** Streamlit Dashboard + YOLO (risky but impressive)
-
-**If you want theoretical depth:** Add potential-game payoff to any of the above
+| Priority | Improvement | Status |
+|----------|-------------|--------|
+| ✅ | Multi-camera (3-4) | DONE |
+| ✅ | Game events | DONE |
+| ✅ | Price of Anarchy | DONE |
+| 1 | Streamlit Dashboard | TODO |
+| 2 | No-Regret Learning | TODO |
+| 3 | Q-Learning | TODO |
+| 4 | Sensitivity Analysis | TODO |
+| 5 | Convergence Analysis | Partial |
+| 6 | Synthetic CV | Optional |
+| 7 | YOLO | Risky |
 
 ---
 
-## 6. Implementation Notes
+## Quick Decision Guide
 
-### Streamlit Dashboard Dependencies
-```bash
-pip install streamlit plotly
-```
+**If you have 1 day:** Do Streamlit Dashboard
 
-### Synthetic CV Dependencies
-```bash
-pip install opencv-python
-```
+**If you have 2 days:** Dashboard + No-Regret Learning
 
-### YOLO Dependencies
-```bash
-pip install ultralytics opencv-python
-```
+**If you have 3+ days:** Dashboard + No-Regret + Q-Learning
 
----
-
-## 7. What Makes Unity Projects "Impressive"
-
-For context, Unity projects typically have:
-- 3D graphics
-- Real-time interactivity
-- Visual polish
-
-**How to compete without Unity:**
-- **Analytical depth** — Show the math working in real-time
-- **Interactivity** — Let user change parameters and see results
-- **Professional presentation** — Clean dashboard > flashy graphics
-- **Unique angle** — "We built an AI director" > "We made a pretty game"
-
-Your game theory is more sophisticated than most Unity projects. The dashboard makes that sophistication visible.
+**Current state:** The project now has multi-camera support and game events, which significantly improves depth. The dashboard would be the highest-impact next step for presentation.
