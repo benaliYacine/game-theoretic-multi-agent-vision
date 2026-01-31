@@ -3,6 +3,4 @@ matplotlib>=3.7.0
 jupyter>=1.0.0
 scipy>=1.10.0
 python-docx>=0.8.11
-
-# Optional: for native Word equations when running "md to docx.py"
 pypandoc_binary>=1.16.0
