@@ -211,7 +211,7 @@ def simulate_game_theory_visual():
     ani = FuncAnimation(fig, update, frames=len(game_sequence), interval=100, blit=False)
     
     try:
-        ani.save('stadium_viz.gif', writer=PillowWriter(fps=10))
+        ani.save('/images/stadium_viz.gif', writer=PillowWriter(fps=10))
         print("Visualization saved to stadium_viz.gif")
     except Exception as e:
         print(f"Error saving GIF: {e}")

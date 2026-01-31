@@ -369,7 +369,7 @@ def main():
     # Save to project root for easy access
     script_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.join(script_dir, '..', '..')
-    plot_path = os.path.join(project_root, 'experiment_comparison.png')
+    plot_path = os.path.join(project_root, 'images', 'experiment_comparison.png')
     
     plot_comparison(results, save_path=plot_path)
     
