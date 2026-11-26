@@ -318,6 +318,7 @@ def convert_with_pandoc(md_path, docx_path):
     # 2. Try pypandoc (uses bundled pandoc if pypandoc_binary is installed)
     try:
         import pypandoc
+
         pypandoc.convert_file(
             md_path,
             "docx",
